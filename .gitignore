@@ -1,0 +1,65 @@
+# =========================================================
+#  運動紀錄系統 — Git 忽略規則
+# =========================================================
+
+# ---------- 本機資料庫（含使用者資料，不進版控） ----------
+/data/*.sqlite
+/data/*.sqlite3
+/data/*.db
+/data/*.sqlite-journal
+/data/*.sqlite-wal
+/data/*.sqlite-shm
+/data/*.bak
+/data/*.backup
+
+# ---------- 本機設定（含資料庫帳密） ----------
+# 從 Git 取得專案後，請將 config/config.example.php 複製為 config/config.php
+/config/config.php
+
+# ---------- 本機 SQL 備份（保留 database.sql） ----------
+/*.sql
+!/database.sql
+*backup*.sql
+*before_clear*.sql
+
+# ---------- 日誌 ----------
+*.log
+error_log
+php_error.log
+/logs/
+
+# ---------- 環境變數 ----------
+.env
+.env.*
+!.env.example
+
+# ---------- 相依套件 ----------
+/vendor/
+/node_modules/
+
+# ---------- 暫存與備份檔 ----------
+*.tmp
+*.bak
+*.old
+*.orig
+*.swp
+*~
+
+# ---------- 編輯器 / IDE ----------
+.idea/
+.vscode/
+*.sublime-project
+*.sublime-workspace
+
+# ---------- 作業系統 ----------
+.DS_Store
+Thumbs.db
+desktop.ini
+
+# ---------- 測試與覆蓋率 ----------
+.phpunit.result.cache
+.phpunit.cache/
+/coverage/
+
+# ---------- 文件截圖（目前不納入版控） ----------
+/images/
