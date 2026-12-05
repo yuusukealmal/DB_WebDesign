@@ -134,6 +134,63 @@ function create_sqlite_tables(PDO $pdo): void
     );
 
     $pdo->exec(
+        'CREATE TABLE IF NOT EXISTS water_logs (
+            id INTEGER PRIMARY KEY AUTOINCREMENT,
+            user_id INTEGER NOT NULL,
+            log_date TEXT NOT NULL,
+            amount_ml INTEGER NOT NULL,
+            created_at TEXT NOT NULL DEFAULT CURRENT_TIMESTAMP,
+            FOREIGN KEY (user_id) REFERENCES users (id) ON DELETE CASCADE
+        )'
+    );
+
+    $pdo->exec(
+        'CREATE TABLE IF NOT EXISTS sleep_logs (
+            id INTEGER PRIMARY KEY AUTOINCREMENT,
+            user_id INTEGER NOT NULL,
+            log_date TEXT NOT NULL,
+            hours REAL NOT NULL,
+            notes TEXT NULL,
+            created_at TEXT NOT NULL DEFAULT CURRENT_TIMESTAMP,
+            FOREIGN KEY (user_id) REFERENCES users (id) ON DELETE CASCADE
+        )'
+    );
+
+    $pdo->exec(
+        'CREATE TABLE IF NOT EXISTS achievements (
+            id INTEGER PRIMARY KEY AUTOINCREMENT,
+            user_id INTEGER NOT NULL,
+            code TEXT NOT NULL,
+            earned_at TEXT NOT NULL DEFAULT CURRENT_TIMESTAMP,
+            UNIQUE (user_id, code),
+            FOREIGN KEY (user_id) REFERENCES users (id) ON DELETE CASCADE
+        )'
+    );
+
+    $pdo->exec(
+        'CREATE TABLE IF NOT EXISTS reminders (
+            id INTEGER PRIMARY KEY AUTOINCREMENT,
+            user_id INTEGER NOT NULL,
+            title TEXT NOT NULL,
+            remind_time TEXT NOT NULL,
+            weekdays TEXT NOT NULL,
+            created_at TEXT NOT NULL DEFAULT CURRENT_TIMESTAMP,
+            FOREIGN KEY (user_id) REFERENCES users (id) ON DELETE CASCADE
+        )'
+    );
+
+    $pdo->exec(
+        'CREATE TABLE IF NOT EXISTS login_logs (
+            id INTEGER PRIMARY KEY AUTOINCREMENT,
+            user_id INTEGER NOT NULL,
+            ip TEXT NULL,
+            user_agent TEXT NULL,
+            logged_in_at TEXT NOT NULL DEFAULT CURRENT_TIMESTAMP,
+            FOREIGN KEY (user_id) REFERENCES users (id) ON DELETE CASCADE
+        )'
+    );
+
+    $pdo->exec(
         'CREATE INDEX IF NOT EXISTS idx_workouts_user_date
          ON workouts (user_id, workout_date)'
     );
@@ -146,6 +203,31 @@ function create_sqlite_tables(PDO $pdo): void
     $pdo->exec(
         'CREATE INDEX IF NOT EXISTS idx_body_metrics_user_date
          ON body_metrics (user_id, record_date)'
+    );
+
+    $pdo->exec(
+        'CREATE INDEX IF NOT EXISTS idx_water_logs_user_date
+         ON water_logs (user_id, log_date)'
+    );
+
+    $pdo->exec(
+        'CREATE INDEX IF NOT EXISTS idx_sleep_logs_user_date
+         ON sleep_logs (user_id, log_date)'
+    );
+
+    $pdo->exec(
+        'CREATE INDEX IF NOT EXISTS idx_achievements_user
+         ON achievements (user_id)'
+    );
+
+    $pdo->exec(
+        'CREATE INDEX IF NOT EXISTS idx_reminders_user
+         ON reminders (user_id)'
+    );
+
+    $pdo->exec(
+        'CREATE INDEX IF NOT EXISTS idx_login_logs_user_time
+         ON login_logs (user_id, logged_in_at)'
     );
 }
 

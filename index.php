@@ -6,6 +6,32 @@ require_once __DIR__ . '/config/config.php';
 $user   = require_login();
 $userId = (int) $user['id'];
 
+$achievements = sync_achievements($userId);
+$definitions  = achievement_definitions();
+
+/* 今天的提醒 */
+$stmt = db()->prepare(
+    'SELECT * FROM reminders WHERE user_id = ? ORDER BY remind_time, id'
+);
+$stmt->execute([$userId]);
+
+$todayReminders = [];
+$todayWeekday   = (int) date('N');
+
+foreach ($stmt->fetchAll() as $reminder) {
+    $days = array_map('intval', explode(',', (string) $reminder['weekdays']));
+    if (in_array($todayWeekday, $days, true)) {
+        $todayReminders[] = $reminder;
+    }
+}
+
+/* 最近登入 */
+$stmt = db()->prepare(
+    'SELECT * FROM login_logs WHERE user_id = ? ORDER BY id DESC LIMIT 3'
+);
+$stmt->execute([$userId]);
+$logins = $stmt->fetchAll();
+
 $stmt = db()->prepare(
     'SELECT COUNT(*) AS total,
             COALESCE(SUM(duration_min), 0) AS minutes,
@@ -53,6 +79,42 @@ require __DIR__ . '/includes/header.php';
     </div>
 </div>
 
+<?php if ($todayReminders): ?>
+    <div class="panel">
+        <div class="panel-head">
+            <h2>今日提醒</h2>
+            <a href="health.php">管理提醒</a>
+        </div>
+        <ul style="margin:0;padding-left:20px">
+            <?php foreach ($todayReminders as $reminder): ?>
+                <li><?= e($reminder['remind_time']) ?>　<?= e($reminder['title']) ?></li>
+            <?php endforeach; ?>
+        </ul>
+    </div>
+<?php endif; ?>
+
+<div class="panel">
+    <div class="panel-head">
+        <h2>成就</h2>
+        <span class="muted">已達成 <?= count($achievements) ?> / <?= count($definitions) ?></span>
+    </div>
+
+    <?php if ($achievements): ?>
+        <div class="badges">
+            <?php foreach ($definitions as $code => $definition): ?>
+                <?php if (in_array($code, $achievements, true)): ?>
+                    <div class="badge">
+                        <strong><?= e($definition['name']) ?></strong>
+                        <span><?= e($definition['description']) ?></span>
+                    </div>
+                <?php endif; ?>
+            <?php endforeach; ?>
+        </div>
+    <?php else: ?>
+        <p class="empty">完成第一筆運動紀錄就能獲得成就。</p>
+    <?php endif; ?>
+</div>
+
 <div class="panel">
     <div class="panel-head">
         <h2>最近的紀錄</h2>
@@ -94,6 +156,35 @@ require __DIR__ . '/includes/header.php';
         </div>
     <?php else: ?>
         <p class="empty">還沒有運動紀錄，先新增一筆吧。</p>
+    <?php endif; ?>
+</div>
+
+<div class="panel">
+    <div class="panel-head">
+        <h2>最近登入</h2>
+    </div>
+
+    <?php if ($logins): ?>
+        <div class="table-wrap">
+            <table>
+                <thead>
+                    <tr>
+                        <th>時間</th>
+                        <th>IP</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    <?php foreach ($logins as $login): ?>
+                        <tr>
+                            <td><?= e($login['logged_in_at']) ?></td>
+                            <td><?= $login['ip'] !== null ? e($login['ip']) : '-' ?></td>
+                        </tr>
+                    <?php endforeach; ?>
+                </tbody>
+            </table>
+        </div>
+    <?php else: ?>
+        <p class="empty">沒有登入紀錄。</p>
     <?php endif; ?>
 </div>
 

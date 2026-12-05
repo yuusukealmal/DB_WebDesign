@@ -29,6 +29,27 @@ if ($id > 0) {
         redirect('body.php');
     }
 
+    if ($type === 'water') {
+        $stmt = db()->prepare('DELETE FROM water_logs WHERE id = ? AND user_id = ?');
+        $stmt->execute([$id, (int) $user['id']]);
+        flash('success', '喝水紀錄已刪除。');
+        redirect('health.php');
+    }
+
+    if ($type === 'sleep') {
+        $stmt = db()->prepare('DELETE FROM sleep_logs WHERE id = ? AND user_id = ?');
+        $stmt->execute([$id, (int) $user['id']]);
+        flash('success', '睡眠紀錄已刪除。');
+        redirect('health.php');
+    }
+
+    if ($type === 'reminder') {
+        $stmt = db()->prepare('DELETE FROM reminders WHERE id = ? AND user_id = ?');
+        $stmt->execute([$id, (int) $user['id']]);
+        flash('success', '提醒已刪除。');
+        redirect('health.php');
+    }
+
     $stmt = db()->prepare('DELETE FROM workouts WHERE id = ? AND user_id = ?');
     $stmt->execute([$id, (int) $user['id']]);
     flash('success', '紀錄已刪除。');

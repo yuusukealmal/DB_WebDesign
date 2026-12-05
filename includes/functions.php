@@ -127,6 +127,107 @@ function format_decimal($value): string
     return rtrim(rtrim($formatted, '0'), '.');
 }
 
+/* ---------- 成就 ---------- */
+
+function achievement_definitions(): array
+{
+    return [
+        'first_workout'   => ['name' => '第一步',   'description' => '完成第 1 筆運動紀錄'],
+        'five_workouts'   => ['name' => '持續運動', 'description' => '累積 5 筆運動紀錄'],
+        'ten_workouts'    => ['name' => '運動習慣', 'description' => '累積 10 筆運動紀錄'],
+        'thirty_workouts' => ['name' => '堅持不懈', 'description' => '累積 30 筆運動紀錄'],
+        'calories_1000'   => ['name' => '燃燒吧',   'description' => '累積消耗 1000 大卡'],
+        'goal_setter'     => ['name' => '有目標',   'description' => '設定第一個運動目標'],
+        'body_tracker'    => ['name' => '身體覺察', 'description' => '記錄第一筆身體數據'],
+    ];
+}
+
+/**
+ * 依目前資料判斷應得的成就，並補寫入 achievements。
+ * 回傳已達成的成就代碼。
+ */
+function sync_achievements(int $userId): array
+{
+    $stmt = db()->prepare(
+        'SELECT COUNT(*) AS total,
+                COALESCE(SUM(calories), 0) AS calories
+         FROM workouts
+         WHERE user_id = ?'
+    );
+    $stmt->execute([$userId]);
+    $workouts = $stmt->fetch();
+
+    $stmt = db()->prepare('SELECT COUNT(*) FROM goals WHERE user_id = ?');
+    $stmt->execute([$userId]);
+    $goalCount = (int) $stmt->fetchColumn();
+
+    $stmt = db()->prepare('SELECT COUNT(*) FROM body_metrics WHERE user_id = ?');
+    $stmt->execute([$userId]);
+    $metricCount = (int) $stmt->fetchColumn();
+
+    $earned = [];
+
+    if ((int) $workouts['total'] >= 1) {
+        $earned[] = 'first_workout';
+    }
+    if ((int) $workouts['total'] >= 5) {
+        $earned[] = 'five_workouts';
+    }
+    if ((int) $workouts['total'] >= 10) {
+        $earned[] = 'ten_workouts';
+    }
+    if ((int) $workouts['total'] >= 30) {
+        $earned[] = 'thirty_workouts';
+    }
+    if ((int) $workouts['calories'] >= 1000) {
+        $earned[] = 'calories_1000';
+    }
+    if ($goalCount >= 1) {
+        $earned[] = 'goal_setter';
+    }
+    if ($metricCount >= 1) {
+        $earned[] = 'body_tracker';
+    }
+
+    $stmt = db()->prepare('SELECT code FROM achievements WHERE user_id = ?');
+    $stmt->execute([$userId]);
+    $existing = array_column($stmt->fetchAll(), 'code');
+
+    $insert = db()->prepare('INSERT INTO achievements (user_id, code) VALUES (?, ?)');
+
+    foreach (array_diff($earned, $existing) as $code) {
+        try {
+            $insert->execute([$userId, $code]);
+        } catch (PDOException $e) {
+            // 同時開啟多個頁面時可能重複寫入，忽略即可
+        }
+    }
+
+    return $earned;
+}
+
+/* ---------- 提醒 ---------- */
+
+function weekday_labels(): array
+{
+    return [1 => '一', 2 => '二', 3 => '三', 4 => '四', 5 => '五', 6 => '六', 7 => '日'];
+}
+
+function format_weekdays(string $weekdays): string
+{
+    $labels = weekday_labels();
+    $names  = [];
+
+    foreach (explode(',', $weekdays) as $day) {
+        $day = (int) $day;
+        if (isset($labels[$day])) {
+            $names[] = $labels[$day];
+        }
+    }
+
+    return $names ? implode('、', $names) : '未設定';
+}
+
 function goal_progress(int $userId, array $goal): array
 {
     if ($goal['metric'] === 'minutes') {

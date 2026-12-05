@@ -305,6 +305,41 @@ main.container {
     margin-top: 18px;
 }
 
+.inline-fields {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: flex-end;
+    gap: 8px;
+    margin-top: 12px;
+}
+
+.inline-fields .field {
+    margin: 0;
+}
+
+.inline-fields .field input {
+    width: auto;
+    min-width: 150px;
+}
+
+.checkbox-row {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 10px;
+    font-size: 14px;
+}
+
+.checkbox-row label {
+    display: flex;
+    align-items: center;
+    gap: 4px;
+    font-weight: normal;
+}
+
+.checkbox-row input[type="checkbox"] {
+    width: auto;
+}
+
 /* ---------- 按鈕 ---------- */
 
 .btn {
@@ -396,6 +431,31 @@ main.container {
     flex-wrap: wrap;
     gap: 10px;
     margin-bottom: 12px;
+}
+
+/* ---------- 成就 ---------- */
+
+.badges {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+}
+
+.badge {
+    padding: 8px 12px;
+    background: var(--surface);
+    border: 1px solid var(--border);
+    font-size: 13px;
+}
+
+.badge strong {
+    display: block;
+    font-size: 14px;
+}
+
+.badge span {
+    color: var(--muted);
+    font-size: 12px;
 }
 
 /* ---------- 表格 ---------- */

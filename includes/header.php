@@ -36,6 +36,7 @@ $flashes = flashes();
                     <a class="<?= $active === 'stats' ? 'active' : '' ?>" href="stats.php">數據追蹤</a>
                     <a class="<?= $active === 'goals' ? 'active' : '' ?>" href="goals.php">目標</a>
                     <a class="<?= $active === 'body' ? 'active' : '' ?>" href="body.php">身體數據</a>
+                    <a class="<?= $active === 'health' ? 'active' : '' ?>" href="health.php">健康日誌</a>
                     <span class="nav-user"><?= e($user['name']) ?></span>
                     <form method="post" action="logout.php" class="inline-form">
                         <?= csrf_field() ?>

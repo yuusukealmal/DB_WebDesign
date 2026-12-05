@@ -14,6 +14,11 @@ CREATE DATABASE IF NOT EXISTS `fitness_tracker`
 USE `fitness_tracker`;
 
 DROP TABLE IF EXISTS `body_metrics`;
+DROP TABLE IF EXISTS `water_logs`;
+DROP TABLE IF EXISTS `sleep_logs`;
+DROP TABLE IF EXISTS `achievements`;
+DROP TABLE IF EXISTS `reminders`;
+DROP TABLE IF EXISTS `login_logs`;
 DROP TABLE IF EXISTS `goals`;
 DROP TABLE IF EXISTS `workouts`;
 DROP TABLE IF EXISTS `exercises`;
@@ -96,6 +101,78 @@ CREATE TABLE `body_metrics` (
         ON DELETE CASCADE ON UPDATE CASCADE
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
+-- 6. 喝水紀錄
+CREATE TABLE `water_logs` (
+    `id`         INT UNSIGNED NOT NULL AUTO_INCREMENT,
+    `user_id`    INT UNSIGNED NOT NULL,
+    `log_date`   DATE         NOT NULL,
+    `amount_ml`  SMALLINT UNSIGNED NOT NULL,
+    `created_at` DATETIME     NOT NULL DEFAULT CURRENT_TIMESTAMP,
+    PRIMARY KEY (`id`),
+    KEY `idx_water_logs_user_date` (`user_id`, `log_date`),
+    CONSTRAINT `fk_water_logs_user`
+        FOREIGN KEY (`user_id`) REFERENCES `users` (`id`)
+        ON DELETE CASCADE ON UPDATE CASCADE
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+
+-- 7. 睡眠紀錄
+CREATE TABLE `sleep_logs` (
+    `id`         INT UNSIGNED NOT NULL AUTO_INCREMENT,
+    `user_id`    INT UNSIGNED NOT NULL,
+    `log_date`   DATE         NOT NULL,
+    `hours`      DECIMAL(4,1) NOT NULL,
+    `notes`      VARCHAR(100) NULL DEFAULT NULL,
+    `created_at` DATETIME     NOT NULL DEFAULT CURRENT_TIMESTAMP,
+    PRIMARY KEY (`id`),
+    KEY `idx_sleep_logs_user_date` (`user_id`, `log_date`),
+    CONSTRAINT `fk_sleep_logs_user`
+        FOREIGN KEY (`user_id`) REFERENCES `users` (`id`)
+        ON DELETE CASCADE ON UPDATE CASCADE
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+
+-- 8. 成就
+CREATE TABLE `achievements` (
+    `id`        INT UNSIGNED NOT NULL AUTO_INCREMENT,
+    `user_id`   INT UNSIGNED NOT NULL,
+    `code`      VARCHAR(40)  NOT NULL,
+    `earned_at` DATETIME     NOT NULL DEFAULT CURRENT_TIMESTAMP,
+    PRIMARY KEY (`id`),
+    UNIQUE KEY `uq_achievements_user_code` (`user_id`, `code`),
+    KEY `idx_achievements_user` (`user_id`),
+    CONSTRAINT `fk_achievements_user`
+        FOREIGN KEY (`user_id`) REFERENCES `users` (`id`)
+        ON DELETE CASCADE ON UPDATE CASCADE
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+
+-- 9. 運動提醒
+CREATE TABLE `reminders` (
+    `id`          INT UNSIGNED NOT NULL AUTO_INCREMENT,
+    `user_id`     INT UNSIGNED NOT NULL,
+    `title`       VARCHAR(60)  NOT NULL,
+    `remind_time` CHAR(5)      NOT NULL,
+    `weekdays`    VARCHAR(20)  NOT NULL,
+    `created_at`  DATETIME     NOT NULL DEFAULT CURRENT_TIMESTAMP,
+    PRIMARY KEY (`id`),
+    KEY `idx_reminders_user` (`user_id`),
+    CONSTRAINT `fk_reminders_user`
+        FOREIGN KEY (`user_id`) REFERENCES `users` (`id`)
+        ON DELETE CASCADE ON UPDATE CASCADE
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+
+-- 10. 登入紀錄
+CREATE TABLE `login_logs` (
+    `id`           INT UNSIGNED NOT NULL AUTO_INCREMENT,
+    `user_id`      INT UNSIGNED NOT NULL,
+    `ip`           VARCHAR(45)  NULL DEFAULT NULL,
+    `user_agent`   VARCHAR(255) NULL DEFAULT NULL,
+    `logged_in_at` DATETIME     NOT NULL DEFAULT CURRENT_TIMESTAMP,
+    PRIMARY KEY (`id`),
+    KEY `idx_login_logs_user_time` (`user_id`, `logged_in_at`),
+    CONSTRAINT `fk_login_logs_user`
+        FOREIGN KEY (`user_id`) REFERENCES `users` (`id`)
+        ON DELETE CASCADE ON UPDATE CASCADE
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+
 -- ---------------------------------------------------------
 -- 預設運動項目
 -- ---------------------------------------------------------
@@ -132,6 +209,27 @@ INSERT INTO `goals` (`user_id`, `title`, `metric`, `target_value`, `start_date`,
 INSERT INTO `body_metrics` (`user_id`, `record_date`, `weight_kg`, `body_fat_pct`, `notes`) VALUES
 (@demo, CURDATE(),                          65.50, 18.50, '早晨測量'),
 (@demo, DATE_SUB(CURDATE(), INTERVAL 7 DAY), 66.20, 19.00, NULL);
+
+INSERT INTO `water_logs` (`user_id`, `log_date`, `amount_ml`) VALUES
+(@demo, CURDATE(),                           500),
+(@demo, DATE_SUB(CURDATE(), INTERVAL 1 DAY), 750);
+
+INSERT INTO `sleep_logs` (`user_id`, `log_date`, `hours`, `notes`) VALUES
+(@demo, CURDATE(),                           7.5, '還不錯'),
+(@demo, DATE_SUB(CURDATE(), INTERVAL 1 DAY), 6.5, NULL);
+
+INSERT INTO `achievements` (`user_id`, `code`) VALUES
+(@demo, 'first_workout'),
+(@demo, 'five_workouts'),
+(@demo, 'calories_1000'),
+(@demo, 'goal_setter'),
+(@demo, 'body_tracker');
+
+INSERT INTO `reminders` (`user_id`, `title`, `remind_time`, `weekdays`) VALUES
+(@demo, '晚間運動', '19:00', '1,2,3,4,5');
+
+INSERT INTO `login_logs` (`user_id`, `ip`, `user_agent`, `logged_in_at`) VALUES
+(@demo, '127.0.0.1', '示範資料', NOW());
 
 SET FOREIGN_KEY_CHECKS = 1;
 

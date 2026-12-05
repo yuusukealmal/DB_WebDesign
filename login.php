@@ -26,6 +26,18 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
         if ($account && password_verify($password, (string) $account['password_hash'])) {
             session_regenerate_id(true);
             $_SESSION['user_id'] = (int) $account['id'];
+
+            $stmt = db()->prepare(
+                'INSERT INTO login_logs (user_id, ip, user_agent, logged_in_at)
+                 VALUES (?, ?, ?, ?)'
+            );
+            $stmt->execute([
+                (int) $account['id'],
+                $_SERVER['REMOTE_ADDR'] ?? '',
+                mb_substr($_SERVER['HTTP_USER_AGENT'] ?? '', 0, 255, 'UTF-8'),
+                date('Y-m-d H:i:s'),
+            ]);
+
             flash('success', '登入成功。');
             redirect('index.php');
         }
